@@ -826,12 +826,18 @@ function shareQRCode() {
     }
 }
 
-function showMapPreview() {
+async function showMapPreview() {
     if (!APP.selectedBusiness) return;
-    MapPreview.generateMap(APP.selectedBusiness.name, APP.selectedBusiness.address);
+    const business = APP.businesses.find(b => b.id === APP.selectedBusiness);
+    if (!business) return;
     const mapSection = document.getElementById('mapSection');
     if (mapSection) {
         mapSection.style.display = 'block';
+    }
+    try {
+        await MapPreview.generateMap(business.name, business.address);
+    } catch (err) {
+        console.warn('showMapPreview error', err);
     }
 }
 

@@ -116,23 +116,185 @@ class RecommendationEngine {
 // ============================================================================
 
 class MapPreview {
-    static generateMap(businessName, address) {
+    // Attempt to show a small Leaflet mini-map in the business modal's #mapPreview.
+    // If geocoding fails or Leaflet isn't available, fall back to emoji preview.
+    static async generateMap(businessName, address) {
         const container = document.getElementById('mapPreview');
         if (!container) return;
 
-        // Create a simple emoji-based map preview
+        // Clear previous content
+        container.innerHTML = '';
+
+        // If Leaflet not loaded, fallback
+        if (typeof L === 'undefined' || !address) {
+            return this._emojiPreview(container, businessName, address);
+        }
+
+        try {
+            const coords = await Geocoder.getCoordinates(address);
+            if (!coords) return this._emojiPreview(container, businessName, address);
+
+            // Create a small Leaflet map
+            const mapEl = document.createElement('div');
+            mapEl.style.width = '100%';
+            mapEl.style.height = '220px';
+            mapEl.style.borderRadius = '8px';
+            container.appendChild(mapEl);
+
+            const map = L.map(mapEl, { zoomControl: false, attributionControl: false }).setView([coords.lat, coords.lon], 15);
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                maxZoom: 19
+            }).addTo(map);
+
+            const marker = L.marker([coords.lat, coords.lon]).addTo(map);
+            marker.bindPopup(`<strong>${sanitizeInput(businessName)}</strong><br>${sanitizeInput(address)}`);
+
+        } catch (err) {
+            console.warn('Mini map failed:', err);
+            return this._emojiPreview(container, businessName, address);
+        }
+    }
+
+    static _emojiPreview(container, businessName, address) {
         const mapEmojis = ['🏪', '🏬', '🏭', '🏢', '🏛️', '⛪', '🏗️', '🏘️'];
         const randomEmoji = mapEmojis[Math.floor(Math.random() * mapEmojis.length)];
-
         container.innerHTML = `
             <div class="map-placeholder">
                 <div class="map-emoji">${randomEmoji}</div>
                 <p class="map-info"><strong>${sanitizeInput(businessName)}</strong></p>
                 <p class="map-address">${sanitizeInput(address || 'Address not provided')}</p>
-                <p class="map-note">📍 Location preview (add Google Maps integration for full functionality)</p>
+                <p class="map-note">📍 Location preview (map unavailable)</p>
             </div>
         `;
     }
+}
+
+// ============================================================================
+// GEOCODER - Nominatim (OpenStreetMap) with caching
+// ============================================================================
+
+class Geocoder {
+    static cacheKey = 'locallift_geocache_v1';
+
+    static _loadCache() {
+        try {
+            const raw = localStorage.getItem(this.cacheKey) || '{}';
+            return JSON.parse(raw);
+        } catch (e) {
+            return {};
+        }
+    }
+
+    static _saveCache(cache) {
+        try {
+            localStorage.setItem(this.cacheKey, JSON.stringify(cache));
+        } catch (e) {
+            // ignore quota errors
+        }
+    }
+
+    static async getCoordinates(address) {
+        if (!address || address.trim() === '') return null;
+        const key = address.trim();
+        const cache = this._loadCache();
+        if (cache[key]) return cache[key];
+
+        // Rate-limit: simple delay to avoid Nominatim abuse (server-side policy)
+        await this._sleep(350);
+
+        const url = `https://nominatim.openstreetmap.org/search?format=json&q=${encodeURIComponent(address)}`;
+        try {
+            const res = await fetch(url, { headers: { 'Accept': 'application/json' } });
+            if (!res.ok) return null;
+            const json = await res.json();
+            if (!Array.isArray(json) || json.length === 0) return null;
+            const first = json[0];
+            const coords = { lat: parseFloat(first.lat), lon: parseFloat(first.lon) };
+            cache[key] = coords;
+            this._saveCache(cache);
+            return coords;
+        } catch (err) {
+            console.error('Geocode error', err);
+            return null;
+        }
+    }
+
+    static _sleep(ms) {
+        return new Promise(resolve => setTimeout(resolve, ms));
+    }
+}
+
+// ============================================================================
+// MAP MANAGER - Full-screen Leaflet map with markers for businesses
+// ============================================================================
+
+class MapManager {
+    static map = null;
+    static markers = [];
+
+    static async initMap(containerId = 'mapContainer') {
+        if (typeof L === 'undefined') throw new Error('Leaflet not loaded');
+        const container = document.getElementById(containerId);
+        if (!container) throw new Error('Map container not found');
+
+        // If already initialized, remove and re-create to avoid duplicate tiles
+        if (this.map) {
+            try { this.map.remove(); } catch (e) { /* ignore */ }
+            this.map = null;
+            this.markers = [];
+        }
+
+        this.map = L.map(container).setView([39.5, -98.35], 4); // center of USA
+        L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+            attribution: '&copy; OpenStreetMap contributors'
+        }).addTo(this.map);
+    }
+
+    static async addAllBusinessMarkers() {
+        if (!this.map) await this.initMap();
+        const bounds = L.latLngBounds();
+        for (const business of APP.businesses) {
+            const address = business.address || business.website || business.name;
+            const coords = await Geocoder.getCoordinates(address);
+            if (!coords) continue;
+            const marker = L.marker([coords.lat, coords.lon]).addTo(this.map);
+            marker.bindPopup(`<strong>${sanitizeInput(business.name)}</strong><br>${sanitizeInput(business.address || '')}<br><button onclick="showBusinessModal('${business.id}')">View</button>`);
+            this.markers.push(marker);
+            bounds.extend([coords.lat, coords.lon]);
+        }
+
+        if (this.markers.length > 0) {
+            this.map.fitBounds(bounds.pad(0.2));
+        }
+    }
+
+    static clearMarkers() {
+        for (const m of this.markers) {
+            try { this.map.removeLayer(m); } catch (e) { }
+        }
+        this.markers = [];
+    }
+
+    static async openMapModal() {
+        const modal = document.getElementById('mapModal');
+        if (!modal) return;
+        modal.style.display = 'block';
+        modal.classList.add('show');
+        try {
+            await this.initMap('mapContainer');
+            await this.addAllBusinessMarkers();
+        } catch (err) {
+            console.error('Map init failed', err);
+            // show user-friendly fallback message inside container
+            const container = document.getElementById('mapContainer');
+            if (container) container.innerHTML = '<p style="padding:1rem;">Map could not be loaded. Please check your internet connection.</p>';
+        }
+    }
+}
+
+// Global helper for index.html link
+function openMapModal() {
+    MapManager.openMapModal();
 }
 
 // ============================================================================

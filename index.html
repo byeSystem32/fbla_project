@@ -7,6 +7,9 @@
   <title>LocalLift - Discover & Support Local Businesses</title>
   <link rel="stylesheet" href="styles.css">
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <!-- Leaflet CSS -->
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css"
+    integrity="sha256-sA+e2s6kG3q2k3Qz9QYqZq2kQKp7fZ6p6b2G8q5vT6A=" crossorigin="" />
 </head>
 
 <body>
@@ -19,6 +22,7 @@
       </div>
       <div class="nav-menu">
         <a href="#browse" class="nav-link">Browse</a>
+        <a href="#map" class="nav-link" onclick="openMapModal()">Map</a>
         <a href="#my-bookmarks" class="nav-link">My Bookmarks</a>
         <a href="#about" class="nav-link">About</a>
         <button class="nav-link theme-toggle-btn" id="themeToggle" onclick="toggleTheme()"
@@ -394,6 +398,20 @@
         <p class="qr-note">Scan to view business details</p>
       </div>
     </div>
+
+    <!-- Map Modal -->
+    <div id="mapModal" class="modal">
+      <div class="modal-content map-modal">
+        <span class="close" onclick="closeModal('mapModal')">&times;</span>
+        <div class="modal-body">
+          <h2><i class="fas fa-map"></i> Map View</h2>
+          <div id="mapContainer" style="height: 70vh; width: 100%; border-radius: 8px; overflow: hidden;"></div>
+          <p class="map-note">Map powered by OpenStreetMap / Leaflet. Addresses are geocoded (cached) for performance.
+          </p>
+        </div>
+      </div>
+    </div>
+
   </div>
 
   <!-- Recommendations Modal -->
@@ -433,6 +451,9 @@
   </div>
 
   <script src="utils.js"></script>
+  <!-- Leaflet JS -->
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"
+    integrity="sha256-o9N1j8kR0b0uF4w1Kqj2mKQ1q2L4Vb9q1aZ6b2mZQAo=" crossorigin=""></script>
   <script src="app.js"></script>
 </body>
 

@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>LocalLift - Discover & Support Local Businesses</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+
+<body>
+  <!-- Navigation Header -->
+  <nav class="navbar">
+    <div class="navbar-container">
+      <div class="logo">
+        <span class="logo-icon">🏪</span>
+        <span class="logo-text">LocalLift</span>
+      </div>
+      <div class="nav-menu">
+        <a href="#browse" class="nav-link">Browse</a>
+        <a href="#my-bookmarks" class="nav-link">My Bookmarks</a>
+        <a href="#about" class="nav-link">About</a>
+        <button class="nav-link theme-toggle-btn" id="themeToggle" onclick="toggleTheme()"
+          title="Toggle dark/light mode">
+          <i class="fas fa-moon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Section -->
+  <section class="hero">
+    <div class="hero-content">
+      <h1>Discover Local Businesses</h1>
+      <p>Support your community, one business at a time</p>
+      <div class="search-bar">
+        <input type="text" id="searchInput" placeholder="Search businesses, categories..." class="search-input"
+          aria-label="Search businesses">
+        <button class="search-btn"><i class="fas fa-search"></i> Search</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Filters Section -->
+  <section class="filters-section">
+    <div class="container">
+      <div class="filters-wrapper">
+        <div class="filter-group">
+          <label for="categoryFilter">Category</label>
+          <select id="categoryFilter" class="filter-select">
+            <option value="">All Categories</option>
+            <option value="food">🍽️ Food & Beverage</option>
+            <option value="retail">🛍️ Retail</option>
+            <option value="services">🔧 Services</option>
+            <option value="wellness">💪 Wellness</option>
+            <option value="education">📚 Education</option>
+            <option value="entertainment">🎭 Entertainment</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="sortFilter">Sort By</label>
+          <select id="sortFilter" class="filter-select">
+            <option value="name-asc">Name (A-Z)</option>
+            <option value="name-desc">Name (Z-A)</option>
+            <option value="rating-desc">Rating (High to Low)</option>
+            <option value="rating-asc">Rating (Low to High)</option>
+            <option value="reviews">Most Reviewed</option>
+            <option value="deals">Has Deals</option>
+          </select>
+        </div>
+
+        <div class="filter-group">
+          <label for="ratingFilter">Rating</label>
+          <select id="ratingFilter" class="filter-select">
+            <option value="">All Ratings</option>
+            <option value="4.5">4.5+ Stars</option>
+            <option value="4">4.0+ Stars</option>
+            <option value="3">3.0+ Stars</option>
+          </select>
+        </div>
+
+        <button class="clear-filters-btn" onclick="clearFilters()">
+          <i class="fas fa-times"></i> Clear Filters
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Add Business Button -->
+  <section class="add-business-section">
+    <div class="container">
+      <button class="add-business-btn" onclick="showAddBusinessModal()">
+        <i class="fas fa-plus"></i> Add a Business
+      </button>
+    </div>
+  </section>
+
+  <!-- Main Content -->
+  <section id="browse" class="main-content">
+    <div class="container">
+      <div id="businessesGrid" class="businesses-grid">
+        <!-- Populated by JavaScript -->
+      </div>
+    </div>
+  </section>
+
+  <!-- My Bookmarks Section -->
+  <section id="my-bookmarks" class="bookmarks-section">
+    <div class="container">
+      <h2><i class="fas fa-heart"></i> My Bookmarked Businesses</h2>
+      <div id="bookmarksGrid" class="businesses-grid bookmarks-grid">
+        <p class="empty-state">No bookmarks yet. Start adding your favorites!</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- About Section -->
+  <section id="about" class="about-section">
+    <div class="container">
+      <h2>About LocalLift</h2>
+      <div class="about-content">
+        <p>LocalLift is designed to help you discover and support small, local businesses in your community. Our
+          platform makes it easy to find great businesses, share your experiences, and help your neighbors thrive.</p>
+        <div class="features-list">
+          <div class="feature">
+            <span class="feature-icon"><i class="fas fa-search"></i></span>
+            <h3>Smart Search</h3>
+            <p>Find businesses by name, category, or rating</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fas fa-star"></i></span>
+            <h3>Ratings & Reviews</h3>
+            <p>Share honest feedback and help others decide</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fas fa-heart"></i></span>
+            <h3>Bookmarks</h3>
+            <p>Save your favorite businesses for easy access</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fas fa-gift"></i></span>
+            <h3>Deals & Coupons</h3>
+            <p>Discover special offers from local businesses</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fas fa-shield-alt"></i></span>
+            <h3>Verified Reviews</h3>
+            <p>Smart verification prevents spam and bots</p>
+          </div>
+          <div class="feature">
+            <span class="feature-icon"><i class="fas fa-chart-bar"></i></span>
+            <h3>Analytics</h3>
+            <p>View insights and export data</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="footer">
+    <div class="container">
+      <p>&copy; 2025 LocalLift. Supporting local businesses everywhere.</p>
+      <div class="footer-buttons">
+        <button class="footer-link" onclick="showAnalytics()">View Analytics</button>
+        <button class="footer-link" onclick="showRecommendations()">Recommendations</button>
+        <button class="footer-link" onclick="openThemeCustomization()">Theme</button>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Add Business Modal -->
+  <div id="addBusinessModal" class="modal">
+    <div class="modal-content add-business-modal">
+      <span class="close" onclick="closeModal('addBusinessModal')">&times;</span>
+      <div class="modal-body">
+        <h2><i class="fas fa-plus"></i> Add a New Business</h2>
+
+        <form id="addBusinessForm" onsubmit="submitAddBusiness(event)">
+          <div class="form-group">
+            <label for="businessName">Business Name *</label>
+            <input type="text" id="businessName" class="form-input" placeholder="Enter business name" maxlength="100">
+            <span class="error-message" id="businessNameError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="businessCategory">Category *</label>
+            <select id="businessCategory" class="form-input">
+              <option value="">Select a category</option>
+              <option value="food">🍽️ Food & Beverage</option>
+              <option value="retail">🛍️ Retail</option>
+              <option value="services">🔧 Services</option>
+              <option value="wellness">💪 Wellness</option>
+              <option value="education">📚 Education</option>
+              <option value="entertainment">🎭 Entertainment</option>
+            </select>
+            <span class="error-message" id="businessCategoryError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="businessDescription">Description</label>
+            <textarea id="businessDescription" class="form-input" placeholder="Tell us about this business..." rows="3"
+              maxlength="500"></textarea>
+            <span class="error-message" id="businessDescriptionError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="businessPhone">Phone Number</label>
+            <input type="tel" id="businessPhone" class="form-input" placeholder="(555) 123-4567">
+            <span class="error-message" id="businessPhoneError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="businessAddress">Address</label>
+            <input type="text" id="businessAddress" class="form-input" placeholder="123 Main St, City, State 12345"
+              maxlength="200">
+            <span class="error-message" id="businessAddressError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="businessWebsite">Website</label>
+            <input type="text" id="businessWebsite" class="form-input" placeholder="https://example.com"
+              maxlength="200">
+            <span class="error-message" id="businessWebsiteError"></span>
+          </div>
+
+          <div class="form-group">
+            <label for="businessDeals">Special Deals (comma-separated)</label>
+            <input type="text" id="businessDeals" class="form-input"
+              placeholder="20% off groceries, Free shipping over $50">
+            <span class="error-message" id="businessDealsError"></span>
+          </div>
+
+          <button type="submit" class="submit-btn">
+            <i class="fas fa-check"></i> Add Business
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Business Details Modal -->
+  <div id="businessModal" class="modal">
+    <div class="modal-content business-modal">
+      <span class="close" onclick="closeModal('businessModal')">&times;</span>
+      <div class="modal-body">
+        <div class="business-header">
+          <div class="business-info">
+            <h2 id="modalBusinessName"></h2>
+            <p id="modalBusinessCategory"></p>
+            <div class="rating-display" id="modalRating"></div>
+          </div>
+          <div class="header-actions">
+            <button id="bookmarkBtn" class="bookmark-btn" onclick="toggleBookmark()">
+              <i class="fas fa-heart"></i> Bookmark
+            </button>
+            <button id="shareBtn" class="share-btn" onclick="shareQRCode()">
+              <i class="fas fa-qrcode"></i> Share
+            </button>
+          </div>
+        </div>
+
+        <div class="business-details">
+          <div class="detail-section">
+            <h3><i class="fas fa-info-circle"></i> About</h3>
+            <p id="modalDescription"></p>
+          </div>
+
+          <div class="detail-section">
+            <h3><i class="fas fa-phone"></i> Contact Information</h3>
+            <p><strong>Phone:</strong> <span id="modalPhone"></span></p>
+            <p><strong>Address:</strong> <span id="modalAddress"></span></p>
+            <p><strong>Website:</strong> <span id="modalWebsite"></span></p>
+          </div>
+
+          <div class="detail-section" id="mapSection" style="display: none;">
+            <h3><i class="fas fa-map-marker-alt"></i> Location</h3>
+            <div id="mapPreview" class="map-preview"></div>
+          </div>
+
+          <div class="detail-section" id="dealsSection" style="display: none;">
+            <h3><i class="fas fa-gift"></i> Special Deals</h3>
+            <div id="dealsList"></div>
+          </div>
+
+          <div class="detail-section">
+            <h3><i class="fas fa-star"></i> Reviews & Ratings</h3>
+            <div class="review-form">
+              <h4>Leave a Review</h4>
+              <form id="reviewForm" onsubmit="submitReview(event)">
+                <div class="form-group">
+                  <label for="reviewerName">Your Name *</label>
+                  <input type="text" id="reviewerName" class="form-input" placeholder="Enter your name" maxlength="50">
+                  <span class="error-message" id="reviewerNameError"></span>
+                </div>
+
+                <div class="form-group">
+                  <label>Rating *</label>
+                  <div class="star-rating" id="starRating">
+                    <span class="star" data-rating="1" title="Poor"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="2" title="Fair"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="3" title="Good"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="4" title="Very Good"><i class="fas fa-star"></i></span>
+                    <span class="star" data-rating="5" title="Excellent"><i class="fas fa-star"></i></span>
+                  </div>
+                  <span class="error-message" id="ratingError"></span>
+                </div>
+
+                <div class="form-group">
+                  <label for="reviewText">Your Review (min. 5 characters)</label>
+                  <textarea id="reviewText" class="form-input" placeholder="Share your experience..." rows="4"
+                    maxlength="1000"></textarea>
+                  <span class="char-count" id="charCount">0/1000</span>
+                  <span class="error-message" id="reviewTextError"></span>
+                </div>
+
+                <div class="form-group">
+                  <label>Verification - Math CAPTCHA *</label>
+                  <div class="captcha-container">
+                    <p id="captchaQuestion"></p>
+                    <input type="number" id="captchaAnswer" class="form-input captcha-input" placeholder="Your answer"
+                      min="0" max="100">
+                    <span class="error-message" id="captchaError"></span>
+                  </div>
+                </div>
+
+                <button type="submit" class="submit-review-btn" id="submitReviewBtn">
+                  <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+              </form>
+            </div>
+
+            <div id="reviewsList" class="reviews-list">
+              <!-- Reviews populated by JavaScript -->
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Analytics Modal -->
+  <div id="analyticsModal" class="modal">
+    <div class="modal-content analytics-modal">
+      <span class="close" onclick="closeModal('analyticsModal')">&times;</span>
+      <div class="modal-body">
+        <h2><i class="fas fa-chart-bar"></i> Business Analytics</h2>
+
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <h3><i class="fas fa-store"></i> Total Businesses</h3>
+            <p id="totalBusinesses" class="stat">0</p>
+          </div>
+          <div class="analytics-card">
+            <h3><i class="fas fa-star"></i> Average Rating</h3>
+            <p id="avgRating" class="stat">0.0</p>
+          </div>
+          <div class="analytics-card">
+            <h3><i class="fas fa-comments"></i> Total Reviews</h3>
+            <p id="totalReviews" class="stat">0</p>
+          </div>
+          <div class="analytics-card">
+            <h3><i class="fas fa-gift"></i> Deals Available</h3>
+            <p id="dealsCount" class="stat">0</p>
+          </div>
+        </div>
+
+        <div class="analytics-section">
+          <h3><i class="fas fa-chart-pie"></i> Category Breakdown</h3>
+          <div id="categoryBreakdown" class="category-list"></div>
+        </div>
+
+        <div class="export-section">
+          <button class="export-btn" onclick="exportCSV()">
+            <i class="fas fa-download"></i> Export to CSV
+          </button>
+          <button class="export-btn json-btn" onclick="exportJSON()">
+            <i class="fas fa-download"></i> Export as JSON
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- QR Code Share Modal -->
+  <div id="qrCodeModal" class="modal">
+    <div class="modal-content qr-modal">
+      <span class="close" onclick="closeModal('qrCodeModal')">&times;</span>
+      <div class="modal-body">
+        <h2>Share This Business</h2>
+        <div id="qrCodeContainer"></div>
+        <p class="qr-note">Scan to view business details</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recommendations Modal -->
+  <div id="recommendationsModal" class="modal">
+    <div class="modal-content recommendations-modal">
+      <span class="close" onclick="closeModal('recommendationsModal')">&times;</span>
+      <div class="modal-body">
+        <h2><i class="fas fa-lightbulb"></i> Recommended for You</h2>
+        <p>Based on your browsing history and bookmarks</p>
+        <div id="recommendationsList" class="businesses-grid recommendations-grid"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Theme Customization Modal -->
+  <div id="themeModal" class="modal">
+    <div class="modal-content theme-modal">
+      <span class="close" onclick="closeModal('themeModal')">&times;</span>
+      <div class="modal-body">
+        <h2><i class="fas fa-palette"></i> Theme Customization</h2>
+        <div class="theme-options">
+          <div class="theme-option" onclick="setTheme('light')">
+            <i class="fas fa-sun"></i>
+            <span>Light</span>
+          </div>
+          <div class="theme-option" onclick="setTheme('dark')">
+            <i class="fas fa-moon"></i>
+            <span>Dark</span>
+          </div>
+          <div class="theme-option" onclick="setTheme('auto')">
+            <i class="fas fa-sync"></i>
+            <span>Auto</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="utils.js"></script>
+  <script src="app.js"></script>
+</body>
+
+</html>
